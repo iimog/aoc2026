@@ -1,0 +1,68 @@
+<!doctype html>
+<notebook theme="air">
+  <title>solution</title>
+  <script id="0" type="text/markdown">
+    # Day 5
+
+    Using an Observable Notebook with Observable Kit in VS Code
+  </script>
+  <script id="1" type="text/markdown">
+    ## Part 1
+  </script>
+  <script id="2" type="text/x-typescript" pinned="">
+    const my_input: string = FileAttachment("input").text()
+  </script>
+  <script id="3" type="module" pinned="">
+    display(my_input.trim().split(/\s/))
+  </script>
+  <script id="4" type="module" pinned="">
+    const funs = [
+        x => parseInt(String(x).replaceAll("0","3")),
+        x => Math.floor(x/2),
+        x => x == 0 ? 9 : 10*x + 9,
+        x => Math.floor(x/10),
+        x => parseInt(x.toString(8)),
+        x => x * 5,
+        x => parseInt(String(x).replaceAll("1","9")),
+        x => x == 0 ? 4 : 10*x + 4,
+        x => x * 7,
+    ]
+  </script>
+  <script id="5" type="module" pinned="">
+    import _ from "npm:lodash"
+  </script>
+  <script id="6" type="module" pinned="">
+    const step_0 = [0]
+  </script>
+  <script id="7" type="module" pinned="">
+    const make_step = step => _.uniq(_.flatten(funs.map(f => step.map(x => f(x)))))
+  </script>
+  <script id="8" type="module" pinned="">
+    const step_1 = make_step(step_0)
+  </script>
+  <script id="9" type="module" pinned="">
+    const step_2 = make_step(step_1)
+  </script>
+  <script id="10" type="module" pinned="">
+    const step_3 = make_step(step_2)
+  </script>
+  <script id="11" type="module" pinned="">
+    const possible_after_three_steps = _.uniq(_.flatten([step_0,step_1,step_2,step_3]))
+    display(_.sum(possible_after_three_steps))
+  </script>
+  <script id="12" type="text/markdown">
+    ## Part 2
+  </script>
+  <script id="13" type="text/x-typescript" pinned="">
+    const all_pos_after_step = step => _.uniq(step.concat(make_step(step).filter(x=>x<10000)))
+  </script>
+  <script id="14" type="text/x-typescript" pinned="">
+    let now_pos = possible_after_three_steps
+    let pos_evolution = [_.sum(now_pos)]
+    for(let i=0; i<10; i++){
+        now_pos = all_pos_after_step(now_pos)
+        pos_evolution.push(_.sum(now_pos))
+    }
+    display(pos_evolution)
+  </script>
+</notebook>

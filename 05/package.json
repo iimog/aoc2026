@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@observablehq/notebook-kit": "^2.12.0",
+    "lodash": "^4.18.1"
+  },
+  "scripts": {
+    "docs:preview": "notebooks preview --root 05",
+    "docs:build": "notebooks build --root 05 -- 05/*.html"
+  }
+}
