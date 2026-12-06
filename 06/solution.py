@@ -83,5 +83,28 @@ def _(G, strip_to_center):
     return
 
 
+@app.cell
+def _():
+    import matplotlib.pyplot as plt
+
+    return (plt,)
+
+
+@app.cell
+def _(G, nx, plt):
+    fig, ax = plt.subplots()
+    pos = nx.planar_layout(G)
+    nx.draw(G, pos=pos, ax=ax)
+    plt.show()
+    return
+
+
+@app.cell
+def _(G, nx, plt):
+    nx.draw_forceatlas2(G)
+    plt.show()
+    return
+
+
 if __name__ == "__main__":
     app.run()
