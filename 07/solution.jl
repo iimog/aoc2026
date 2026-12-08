@@ -12,27 +12,27 @@ lines = readlines("input")
 
 # ╔═╡ 1235a17a-7b82-427d-b332-7888857f842b
 begin
-	function line2instruction(line)
-		(target, instruction) = split(line, " is ")
-		coords = (0,0)
-		if occursin("at", instruction)
-			coords = () -> parse.(Int, split(split(instruction, " ")[2], ","))
-		elseif occursin("from", instruction)
-			(offset, from) = split(instruction," from ")
-			offset = parse.(Int, split(offset,","))
-			coords = () -> get_coords(from) .+ offset
-		else
-			(_,a,_,b) = split(instruction, " ")
-			coords = () -> (get_coords(a) .+ get_coords(b)) .÷ 2
-		end
-		return (target, coords)
-	end
-	instructions = Dict([line2instruction(l) for l in lines])
-	get_coords(key) = instructions[key]()
+    function line2instruction(line)
+        (target, instruction) = split(line, " is ")
+        coords = (0, 0)
+        if occursin("at", instruction)
+            coords = () -> parse.(Int, split(split(instruction, " ")[2], ","))
+        elseif occursin("from", instruction)
+            (offset, from) = split(instruction, " from ")
+            offset = parse.(Int, split(offset, ","))
+            coords = () -> get_coords(from) .+ offset
+        else
+            (_, a, _, b) = split(instruction, " ")
+            coords = () -> (get_coords(a) .+ get_coords(b)) .÷ 2
+        end
+        return (target, coords)
+    end
+    instructions = Dict([line2instruction(l) for l in lines])
+    get_coords(key) = instructions[key]()
 end
 
 # ╔═╡ 11a830b5-a56f-434f-acf4-213ea0211471
-join(get_coords("SHOVEL"),",")
+join(get_coords("SHOVEL"), ",")
 
 # ╔═╡ 79bcd830-6aab-4e0d-918a-24fd3ea022a8
 md"## Part 2"
@@ -41,7 +41,7 @@ md"## Part 2"
 
 
 # ╔═╡ 6eb0cc82-fdaf-4403-bb5f-68fabd5536c4
-join(get_coords("X"),",")
+join(get_coords("X"), ",")
 
 # ╔═╡ 41c06751-983f-4b24-bb63-604cc869ad2a
 md"HFMTW is between X and CM"
@@ -54,58 +54,58 @@ get_coords("HFMTW")
 
 # ╔═╡ 44454ad3-8ad2-42da-ac8a-245a75eedda2
 function add_alias(aliases, a, b)
-	if a == b
-		return
-	end
-	push!(aliases[b], a)
-	push!(aliases[a], b)
-	for al in aliases[a]
-		if al != b
-			push!(aliases[b], al)
-		end
-	end
-	for al in aliases[b]
-		if al != a
-			push!(aliases[a], al)
-		end
-	end
+    if a == b
+        return
+    end
+    push!(aliases[b], a)
+    push!(aliases[a], b)
+    for al in aliases[a]
+        if al != b
+            push!(aliases[b], al)
+        end
+    end
+    for al in aliases[b]
+        if al != a
+            push!(aliases[a], al)
+        end
+    end
 end
 
 # ╔═╡ f7c47156-3b61-4eb7-b70d-849a43ce4b34
 begin
-	aliases = DefaultDict(()->Set())
-	for l1 in lines
-		for l2 in lines
-			if l1 == l2
-				continue
-			end
-			(t1, i1) = split(l1, " is ")
-			(t2, i2) = split(l2, " is ")
-			if i1 == i2
-				add_alias(aliases, t1, t2)
-			elseif t1 == t2
-				if occursin("from", i1) && occursin("from", i2)
-					(o1, f1) = split(i1," from ")
-					(o2, f2) = split(i2," from ")
-					if o1 == o2
-						add_alias(aliases, f1, f2)
-					end
-				elseif occursin("between", i1) && occursin("between", i2)
-					(_,b1a,_,b1b) = split(i1, " ")
-					(_,b2a,_,b2b) = split(i2, " ")
-					if b1a == b2a
-						add_alias(aliases, b1b, b2b)
-					elseif b1a == b2b
-						add_alias(aliases, b2a, b1b)
-					elseif b1b == b2a
-						add_alias(aliases, b1a, b2b)
-					elseif b1b == b2b
-						add_alias(aliases, b1a, b2a)
-					end
-				end
-			end
-		end
-	end
+    aliases = DefaultDict(()->Set())
+    for l1 in lines
+        for l2 in lines
+            if l1 == l2
+                continue
+            end
+            (t1, i1) = split(l1, " is ")
+            (t2, i2) = split(l2, " is ")
+            if i1 == i2
+                add_alias(aliases, t1, t2)
+            elseif t1 == t2
+                if occursin("from", i1) && occursin("from", i2)
+                    (o1, f1) = split(i1, " from ")
+                    (o2, f2) = split(i2, " from ")
+                    if o1 == o2
+                        add_alias(aliases, f1, f2)
+                    end
+                elseif occursin("between", i1) && occursin("between", i2)
+                    (_, b1a, _, b1b) = split(i1, " ")
+                    (_, b2a, _, b2b) = split(i2, " ")
+                    if b1a == b2a
+                        add_alias(aliases, b1b, b2b)
+                    elseif b1a == b2b
+                        add_alias(aliases, b2a, b1b)
+                    elseif b1b == b2a
+                        add_alias(aliases, b1a, b2b)
+                    elseif b1b == b2b
+                        add_alias(aliases, b1a, b2a)
+                    end
+                end
+            end
+        end
+    end
 end
 
 # ╔═╡ 7c2356cc-fb5a-40b0-8915-7753a57b1ed0
@@ -124,7 +124,7 @@ length(aliases)
 md"Idea: iteratively determine all coordinates - until no new ones are found. Interpret each rule in all possible directions"
 
 # ╔═╡ 748859af-6a69-4da1-bce9-d931a7d33d1d
-is_eq(a,b) = canonical(a)==canonical(b)
+is_eq(a, b) = canonical(a)==canonical(b)
 
 # ╔═╡ 642eeb2f-522a-4777-9502-0b152ebe624b
 is_eq("X", "RDDJ")
@@ -137,57 +137,57 @@ vcat("X", collect(aliases["X"]))
 
 # ╔═╡ 0c4337cf-d351-4a98-b862-4afa9567dc1c
 begin
-	implicit_rules = []
-	for l1 in lines
-		for l2 in lines
-			if occursin("from", l1) && occursin("between", l2)
-				(t1, i1) = split(l1, " is ")
-				(offset, from) = split(i1," from ")
-				offset = parse.(Int, split(offset,","))
-				(t2, i2) = split(l2, " is ")
-				(_,a,_,b) = split(i2, " ")
-				if is_eq(from, t2)
-					if is_eq(t1, a)
-						push!(implicit_rules, "$t1 is $(0 .-offset) from $b")
-					end
-					if is_eq(t1, b)
-						push!(implicit_rules, "$t1 is $(0 .-offset) from $a")
-					end
-				end
-				if is_eq(from, a)
-					if is_eq(t1, t2)
-						push!(implicit_rules, "$t1 is $(0 .-offset) from $b")
-					end
-					if is_eq(t1, b)
-						push!(implicit_rules, "$t1 is $(0 .-offset) from $a")
-					end
-				end
-				if is_eq(from, b)
-					if is_eq(t1, t2)
-						push!(implicit_rules, "$t1 is $(0 .-offset) from $b")
-					end
-					if is_eq(t1, a)
-						push!(implicit_rules, "$t1 is $(0 .-offset) from $a")
-					end
-				end
-			end
-		end
-	end
-	implicit_rules
-end		
+    implicit_rules = []
+    for l1 in lines
+        for l2 in lines
+            if occursin("from", l1) && occursin("between", l2)
+                (t1, i1) = split(l1, " is ")
+                (offset, from) = split(i1, " from ")
+                offset = parse.(Int, split(offset, ","))
+                (t2, i2) = split(l2, " is ")
+                (_, a, _, b) = split(i2, " ")
+                if is_eq(from, t2)
+                    if is_eq(t1, a)
+                        push!(implicit_rules, "$t1 is $(0 .-offset) from $b")
+                    end
+                    if is_eq(t1, b)
+                        push!(implicit_rules, "$t1 is $(0 .-offset) from $a")
+                    end
+                end
+                if is_eq(from, a)
+                    if is_eq(t1, t2)
+                        push!(implicit_rules, "$t1 is $(0 .-offset) from $b")
+                    end
+                    if is_eq(t1, b)
+                        push!(implicit_rules, "$t1 is $(0 .-offset) from $a")
+                    end
+                end
+                if is_eq(from, b)
+                    if is_eq(t1, t2)
+                        push!(implicit_rules, "$t1 is $(0 .-offset) from $b")
+                    end
+                    if is_eq(t1, a)
+                        push!(implicit_rules, "$t1 is $(0 .-offset) from $a")
+                    end
+                end
+            end
+        end
+    end
+    implicit_rules
+end
 
 # ╔═╡ 549410b4-bd0f-4082-ba2f-eec9a86c9b8f
 for line in lines
-	(target, instruction) = split(line, " is ")
-	if occursin("at", instruction)
-		println(canonical(target)," is ",instruction)
-	elseif occursin("from", instruction)
-		(offset, from) = split(instruction," from ")
-		println(canonical(target)," is ",offset," from ",canonical(from))
-	else
-		(f1,a,f2,b) = split(instruction, " ")
-		println(canonical(target)," is ",f1," ",canonical(a)," $f2 ",canonical(b))
-	end
+    (target, instruction) = split(line, " is ")
+    if occursin("at", instruction)
+        println(canonical(target), " is ", instruction)
+    elseif occursin("from", instruction)
+        (offset, from) = split(instruction, " from ")
+        println(canonical(target), " is ", offset, " from ", canonical(from))
+    else
+        (f1, a, f2, b) = split(instruction, " ")
+        println(canonical(target), " is ", f1, " ", canonical(a), " $f2 ", canonical(b))
+    end
 end
 
 # ╔═╡ 2c5c03bc-4246-4a8a-96aa-252f01f674c5
@@ -225,60 +225,60 @@ clines = readlines("canonical_input2")
 
 # ╔═╡ 6e91f841-383b-42ea-a384-8181a392594d
 function add_coords_with_aliases(existing_coords, target, coords, aliases)
-	existing_coords[target] = coords
-	for alias in aliases[target]
-		existing_coords[alias] = coords
-	end
+    existing_coords[target] = coords
+    for alias in aliases[target]
+        existing_coords[alias] = coords
+    end
 end
 
 # ╔═╡ e92f6513-c5e8-4692-bf74-c6ed882d33be
-begin	
-	known_coords = Dict()
-	for line in clines
-		(target, instruction) = split(line, " is ")
-		if occursin("at", instruction)
-			coords = parse.(Int, split(split(instruction, " ")[2], ","))
-			add_coords_with_aliases(known_coords, target, coords, aliases)
-		end
-	end
+begin
+    known_coords = Dict()
+    for line in clines
+        (target, instruction) = split(line, " is ")
+        if occursin("at", instruction)
+            coords = parse.(Int, split(split(instruction, " ")[2], ","))
+            add_coords_with_aliases(known_coords, target, coords, aliases)
+        end
+    end
 end
 
 # ╔═╡ 88532b98-d764-4d67-857a-3336c6a77e9a
 begin
-	previous_size = 0
-	extended_coords = copy(known_coords)
-	while length(extended_coords) > previous_size
-		previous_size = length(extended_coords)
-		println(previous_size)
-		for line in clines
-			(target, instruction) = split(line, " is ")
-			if occursin("from", instruction)
-				(offset, from) = split(instruction," from ")
-				offset = parse.(Int, split(offset,","))
-				if from in keys(extended_coords)
-					coords = extended_coords[from] .+ offset
-					add_coords_with_aliases(extended_coords, target, coords, aliases)
-				elseif target in keys(extended_coords)
-					coords = extended_coords[target] .- offset
-					add_coords_with_aliases(extended_coords, from, coords, aliases)
-				end
-			elseif occursin("between", instruction)
-				(_,a,_,b) = split(instruction, " ")
-				if a in keys(extended_coords) && b in keys(extended_coords)
-					coords = (extended_coords[a] .+ extended_coords[b]) .÷ 2
-					add_coords_with_aliases(extended_coords, target, coords, aliases)
-				elseif a in keys(extended_coords) && target in keys(extended_coords)
-					shift = extended_coords[target] .- extended_coords[a]
-					coords = extended_coords[target] .+ shift
-					add_coords_with_aliases(extended_coords, b, coords, aliases)
-				elseif b in keys(extended_coords) && target in keys(extended_coords)
-					shift = extended_coords[target] .- extended_coords[b]
-					coords = extended_coords[target] .+ shift
-					add_coords_with_aliases(extended_coords, a, coords, aliases)
-				end
-			end
-		end
-	end
+    previous_size = 0
+    extended_coords = copy(known_coords)
+    while length(extended_coords) > previous_size
+        previous_size = length(extended_coords)
+        println(previous_size)
+        for line in clines
+            (target, instruction) = split(line, " is ")
+            if occursin("from", instruction)
+                (offset, from) = split(instruction, " from ")
+                offset = parse.(Int, split(offset, ","))
+                if from in keys(extended_coords)
+                    coords = extended_coords[from] .+ offset
+                    add_coords_with_aliases(extended_coords, target, coords, aliases)
+                elseif target in keys(extended_coords)
+                    coords = extended_coords[target] .- offset
+                    add_coords_with_aliases(extended_coords, from, coords, aliases)
+                end
+            elseif occursin("between", instruction)
+                (_, a, _, b) = split(instruction, " ")
+                if a in keys(extended_coords) && b in keys(extended_coords)
+                    coords = (extended_coords[a] .+ extended_coords[b]) .÷ 2
+                    add_coords_with_aliases(extended_coords, target, coords, aliases)
+                elseif a in keys(extended_coords) && target in keys(extended_coords)
+                    shift = extended_coords[target] .- extended_coords[a]
+                    coords = extended_coords[target] .+ shift
+                    add_coords_with_aliases(extended_coords, b, coords, aliases)
+                elseif b in keys(extended_coords) && target in keys(extended_coords)
+                    shift = extended_coords[target] .- extended_coords[b]
+                    coords = extended_coords[target] .+ shift
+                    add_coords_with_aliases(extended_coords, a, coords, aliases)
+                end
+            end
+        end
+    end
 end
 
 # ╔═╡ df8f2e5c-730b-4ff0-80c4-db5cd41c6bea
@@ -314,7 +314,7 @@ KR, H
 NDQ
 
 # ╔═╡ 95e59e4e-dfb9-4154-b84a-4e57377e6ca4
-H,KR , - VKW QV
+H, KR, - VKW, QV
 
 # ╔═╡ 42a96446-14e1-40d8-b06c-332ac8b5fb9e
 extended_coords
